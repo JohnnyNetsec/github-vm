@@ -1,87 +1,72 @@
 # github-vm
 
-macOS Remote Desktop via ngrok tunnel - Otimizado para VMs
+macOS Remote Desktop via ngrok tunnel - Otimizado para VMs com RDP
 
-## 🚀 Quick Start
+## 🚀 Quick Start - RDP (Recomendado)
 
-### Para macOS Virtual (Parallels, VMware, UTM)
+### Para macOS Virtual ou Físico
 ```bash
-chmod +x mac/start-vm-fixed.sh
-./mac/start-vm-fixed.sh YOUR_NGROK_TOKEN
-./mac/login.sh  # Ver credenciais
+chmod +x mac/start-rdp.sh
+./mac/start-rdp.sh YOUR_NGROK_TOKEN
+./mac/login.sh  # Ver credenciais e URL
 ```
 
-### Para macOS Físico
+### Conectar via RDP Client
+- **Mac:** Sistema > Compartilhamento > Acesso Remoto > Remote Desktop
+- **Windows:** Usar cliente RDP com ngrok tunnel
+- **Linux:** `rdesktop host:port`
+
+## 🔧 Por que RDP e não VNC?
+
+| Aspecto | VNC | RDP |
+|--------|-----|-----|
+| **Tela preta em VM** | ❌ Comum | ✅ Raro |
+| **Performance** | Lento | Rápido |
+| **Qualidade** | Baixa | Alta |
+| **Suporte nativo macOS** | Não | ✅ ARD integrado |
+
+## ✅ RDP vs VNC - Troubleshooting
+
+Se usar **RDP** (recomendado):
+- Raramente tela preta
+- Melhor performance
+- Melhor qualidade de imagem
+
+Se usar **VNC** (alternativa):
 ```bash
-chmod +x mac/start.sh
-./mac/start.sh YOUR_NGROK_TOKEN
-./mac/login.sh
+./mac/start.sh YOUR_NGROK_TOKEN  # Versão VNC original
+./mac/troubleshoot.sh  # Se tela ficar preta
 ```
 
-### Via Docker
-```bash
-docker build -f Dockerfile.macos -t macos-rdp .
-docker run -it --rm -p 5900:5900 -p 4040:4040 \
-  -e NGROK_TOKEN=YOUR_TOKEN \
-  macos-rdp YOUR_NGROK_TOKEN
-```
+## 📋 Credenciais
 
-## 🔧 Troubleshooting - Tela Preta
-
-### Problema: Tela preta ao conectar VNC
-
-**Causa em VM:** O macOS virtualizado não renderiza a UI sem estímulo visual.
-
-### ✅ Soluções (em ordem)
-
-**1️⃣ Solução Rápida (no Mac)**
-```bash
-open -a Finder
-open -a Dock
-```
-
-**2️⃣ Script automático**
-```bash
-chmod +x mac/troubleshoot.sh
-./mac/troubleshoot.sh
-```
-
-**3️⃣ Reiniciar VNC manualmente**
-```bash
-sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -restart -agent -console
-```
-
-**4️⃣ Reset permissões de acessibilidade**
-```bash
-tccutil reset All com.apple.RemoteManagement
-```
-
-**5️⃣ Se ainda não funcionar**
-- Tentar diferente VNC client (RealVNC, TightVNC)
-- Usar Finder (Go > Connect to Server > vnc://ip:5900)
-- Reiniciar a VM
-- Verificar que VNC está escutando: `netstat -an | grep 5900`
-
-## 📋 Credenciais Padrão
-
-- **Username:** runneradmin
+- **Username:** rdpadmin (para RDP) ou runneradmin (para VNC)
 - **Password:** P@ssw0rd!
-- **VNC Port:** 5900
-
-## 🔌 Ngrok Setup
-
-1. Criar conta em https://ngrok.com
-2. Pegar auth token: https://dashboard.ngrok.com/auth/your-authtoken
-3. Passar como argumento ao script:
-```bash
-./mac/start-vm-fixed.sh YOUR_AUTH_TOKEN
-```
+- **RDP Port:** 5900 (via ngrok)
+- **SSH Port:** 22
 
 ## 📁 Arquivos
 
-- `start.sh` - Setup original para Mac físico
-- `start-vm-fixed.sh` - **Setup otimizado para VMs (RECOMENDADO)**
-- `troubleshoot.sh` - Debug script para tela preta
-- `login.sh` - Exibir credenciais e URL ngrok
-- `Dockerfile.macos` - Container Docker com macOS
+- `start-rdp.sh` - **RDP Setup (RECOMENDADO)**
+- `start.sh` - VNC original
+- `start-vm-fixed.sh` - VNC otimizado para VM
+- `troubleshoot.sh` - Debug para problemas
+- `login.sh` - Mostrar credenciais/URL ngrok
+
+## 🔌 Ngrok Setup
+
+1. Criar conta: https://ngrok.com
+2. Pegar token: https://dashboard.ngrok.com/auth/your-authtoken
+3. Executar:
+```bash
+./mac/start-rdp.sh YOUR_AUTH_TOKEN
+```
+
+## 🐳 Via Docker
+
+```bash
+docker build -f Dockerfile.macos -t macos-rdp .
+docker run -it --rm -p 5900:5900 -p 4040:4040 \
+  macos-rdp YOUR_NGROK_TOKEN
+```
 
