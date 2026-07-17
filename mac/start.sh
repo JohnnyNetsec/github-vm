@@ -20,8 +20,24 @@ echo runnerrdp | perl -we 'BEGIN { @k = unpack "C*", pack "H*", "1734516E8BA8C5E
 #Start VNC/reset changes
 sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -restart -agent -console
 sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate
+
+#Wait for system to be ready
+sleep 5
+
+#Start Finder and Dock (fixes black screen issue)
+launchctl load -w /System/Library/LaunchAgents/com.apple.Finder.plist 2>/dev/null || true
+launchctl load -w /System/Library/LaunchAgents/com.apple.Dock.plist 2>/dev/null || true
+open -a Finder
+
+#Wait for UI to render
+sleep 3
+
 #install ngrok
 brew install --cask ngrok
 #configure ngrok and start it
 ngrok authtoken $1
 ngrok tcp 5900 --region=in &
+
+#Final wait
+sleep 2
+echo "VNC is ready! Check login.sh for connection details"
