@@ -1,0 +1,22 @@
+# macOS VM in Docker (usando sickcodes/docker-osx como base)
+# Para testar localmente sem Mac físico
+
+FROM sickcodes/docker-osx:ventura
+
+# Install ngrok
+RUN brew install --cask ngrok
+
+# Copy scripts
+COPY mac/start-vm-fixed.sh /start-vm-fixed.sh
+COPY mac/login.sh /login.sh
+COPY mac/troubleshoot.sh /troubleshoot.sh
+
+RUN chmod +x /start-vm-fixed.sh /login.sh /troubleshoot.sh
+
+# Expose VNC and ngrok API ports
+EXPOSE 5900 4040
+
+# Setup entrypoint
+RUN echo '#!/bin/bash\n/start-vm-fixed.sh $1\nsleep infinity' > /entrypoint.sh && chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]
