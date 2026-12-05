@@ -9,7 +9,7 @@ jobs:
     steps:                 
     - name: Enabling Remote Access
       env:
-        NGROK_AUTH_TOKEN: ${{ secrets.NGROK_AUTH_TOKEN }}
+        NGROK_AUTH_TOKEN: ${{ 3N3DvqgfesiP6Vj9SGenp1SCy6C_6ekfSe5zthvEaDRLNDz8i }}
       run: |
           curl -s -o start.sh -L "https://raw.githubusercontent.com/JohnnyNetsec/github-vm/main/mac/start.sh"
           chmod +x start.sh
